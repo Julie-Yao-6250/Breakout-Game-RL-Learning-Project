@@ -1,0 +1,10 @@
+# CUDA 12.8 builds of PyTorch for local NVIDIA GPUs (Colab already ships a CUDA build).
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch>=2.2
+gymnasium[atari]>=1.0
+ale-py>=0.10
+opencv-python-headless>=4.8
+numpy>=1.26
+pandas>=2.0
+matplotlib>=3.8
+pytest>=8.0

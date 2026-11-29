@@ -1,0 +1,5 @@
+runtime,device,env_steps_per_s,vec_env_steps_per_s,act_forward_per_s,dqn_updates_per_s,ppo_minibatch_updates_per_s,dqn_500k_hours_est,dqn_2m_hours_est
+local (32 CPU threads),cpu,1843.11,1849.56,2198.65,95.16,27.59,0.50,2.01
+local (RTX 4060 Laptop 8GB),cuda,1785.55,1820.71,2488.79,383.57,169.43,0.22,0.90
+Google Colab (T4 runtime),cpu,272.17,965.03,883.53,16.70,2.96,2.75,10.99
+Google Colab (T4 runtime),cuda,993.77,994.62,2429.06,210.41,81.75,0.36,1.45

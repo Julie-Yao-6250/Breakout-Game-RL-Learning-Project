@@ -1,2 +1,85 @@
 # Breakout-Game-RL-Learning-Project
-Using RL method like Deep-Q Network Learning to train the agent in Breakout Atari game
+
+Comparing **Deep Q-Networks (DQN)** and **Proximal Policy Optimization (PPO)** on Atari Breakout, and measuring how **reward penalties** (life loss, game over, time) change agent behavior compared with the standard clipped game reward.
+
+CS 175 (Reinforcement Learning), UC Irvine, Fall 2026 — Julie Yao, Nathan Lyum.
+
+## Research questions
+
+1. **Algorithm comparison:** Under the same environment and the same number of environment interactions, how do DQN and PPO compare in raw game score, learning efficiency, stability across seeds, and compute cost?
+2. **Reward shaping:** Does adding life-loss, game-over, and time penalties to the standard reward improve real gameplay (raw ALE score, lives lost, episode length), or only the shaped training return?
+
+## Environment
+
+| Setting | Value |
+|---|---|
+| Environment | `ALE/Breakout-v5` (Gymnasium + ale-py) |
+| Actions | 4: `NOOP`, `FIRE`, `RIGHT`, `LEFT` |
+| Sticky actions | `repeat_action_probability = 0.25` |
+| Preprocessing | Frame skip 4 (max-pooled), 84×84 grayscale, stack of 4 frames, up to 30 no-op starts |
+| Episode end | All lives lost (`terminated`) or 27,000 agent steps / 108,000 frames (`truncated`) |
+| Training reward (baseline) | Game reward clipped to {−1, 0, +1} |
+| Training reward (penalty) | Clipped reward + time penalty per step + life-loss penalty + game-over penalty |
+| Evaluation metric | Raw, unclipped ALE game score |
+
+## Repository structure
+
+| Path | Description |
+|---|---|
+| `src/config.py` | Configuration dataclasses for the environment and reward penalties |
+| `src/envs.py` | Shared environment factory used by both DQN and PPO |
+| `src/reward_wrappers.py` | Reward clipping and configurable penalties; logs the raw game score |
+| `src/networks.py` | Nature-DQN convolutional encoder, Q-network, and actor-critic network |
+| `src/replay_buffer.py` | Memory-efficient (uint8) experience replay buffer for DQN |
+| `src/logger.py` | CSV training logs and atomic checkpoint save/load |
+| `src/benchmark.py` | Environment and network throughput benchmark for comparing runtimes |
+| `tests/stage_0/` | Unit tests for the shared foundation (see [Tests](#tests)) |
+| `notebooks/00_Foundation_Walkthrough.ipynb` | Step-by-step verification of the shared components on real gameplay |
+| `notebooks/99_Runtime_Benchmark.ipynb` | Runtime comparison (local machine vs Google Colab) and training-time estimates |
+| `results/runtime_benchmark/runtime_benchmark.csv` | Throughput of the local machine and Google Colab (CPU and GPU) |
+
+## Setup
+
+```bash
+pip install -r requirements.txt
+pytest -q tests
+```
+
+`requirements.txt` installs the CUDA 12.8 build of PyTorch for local NVIDIA GPUs. All notebooks also run on Google Colab (GPU runtime recommended); on Colab they locate the project through Google Drive or, if not found there, clone this repository.
+
+| Runtime | Environment steps/s | DQN updates/s | Estimated DQN time, 2M steps |
+|---|---|---|---|
+| Local, RTX 4060 Laptop GPU | 1,786 | 384 | 0.9 h |
+| Google Colab, T4 GPU | 994 | 210 | 1.5 h |
+| Google Colab, CPU only | 272 | 17 | 11.0 h |
+
+## Tests
+
+Tests are grouped by project stage. Run everything with `pytest -q tests`, or one stage with `pytest -q tests/stage_0`. All tests run on CPU in under 15 seconds.
+
+**Stage 0 — shared foundation (`tests/stage_0/`, 30 tests)**
+
+| File | What it verifies |
+|---|---|
+| `test_envs.py` | Environment contract: 4 actions, `(4, 84, 84)` uint8 observations, sticky actions 0.25, a single 4-frame skip, episode step cap, vectorized environments |
+| `test_reward_wrappers.py` | Reward clipping to {−1, 0, +1}; time, life-loss and game-over penalties added after clipping; no game-over penalty on truncation; raw score kept in `info` |
+| `test_networks.py` | Nature-DQN layer sizes, Q-network and actor-critic output shapes, near-uniform initial PPO policy |
+| `test_replay_buffer.py` | uint8 storage, FIFO overwrite, aligned minibatch sampling, CSV logging, checkpoint save/load |
+| `test_benchmark.py` | Throughput benchmark output and the DQN training-time estimate formula |
+
+## Project status
+
+- [x] Environment audit
+- [x] Shared foundation: environment factory, reward shaping, networks, replay buffer, logging
+- [ ] DQN baseline
+- [ ] PPO baseline
+- [ ] Reward penalty experiments
+- [ ] Evaluation and analysis
+
+## References
+
+- V. Mnih et al., "Human-level control through deep reinforcement learning," *Nature* 518, 529–533 (2015).
+- J. Schulman et al., "Proximal Policy Optimization Algorithms," arXiv:1707.06347 (2017).
+- M. C. Machado et al., "Revisiting the Arcade Learning Environment," *JAIR* 61 (2018).
+- S. Huang et al., "CleanRL: High-quality Single-file Implementations of Deep Reinforcement Learning Algorithms," *JMLR* 23 (2022).
+- Arcade Learning Environment documentation: https://ale.farama.org/
