@@ -34,14 +34,17 @@ CS 175 (Reinforcement Learning), UC Irvine, Fall 2026 — Julie Yao, Nathan Lyum
 | `src/logger.py` | CSV training logs and atomic checkpoint save/load |
 | `src/dqn.py` | DQN training loop (experience replay, target network, Huber loss, ε-greedy; optional Double DQN) with checkpoint/resume |
 | `src/ppo.py` | PPO-Clip training loop with GAE, 8 parallel environments, truncation bootstrapping and checkpoint/resume |
+| `src/evaluate.py` | Shared evaluation of DQN and PPO checkpoints on unseen episodes with the raw game score |
 | `src/benchmark.py` | Environment and network throughput benchmark for comparing runtimes |
-| `tests/stage_0/` – `tests/stage_2/` | Unit tests grouped by project stage (see [Tests](#tests)) |
+| `tests/stage_0/` – `tests/stage_3/` | Unit tests grouped by project stage (see [Tests](#tests)) |
 | `notebooks/00_Foundation_Walkthrough.ipynb` | Step-by-step verification of the shared components on real gameplay |
 | `notebooks/01_DQN_Training.ipynb` | DQN baseline: 500k-step pilot training, learning curves, ε = 0.05 evaluation |
 | `notebooks/02_PPO_Training.ipynb` | PPO baseline: 500k-step pilot, PPO diagnostics, evaluation, comparison with the DQN pilot |
+| `notebooks/03_Main_Results.ipynb` | Main experiment: learning curves over seeds, evaluation, DQN vs PPO, and the reward-penalty comparison |
 | `notebooks/99_Runtime_Benchmark.ipynb` | Runtime comparison (local machine vs Google Colab) and training-time estimates |
 | `results/dqn_pilot/train_log_seed0.csv` | Per-episode training log of the DQN pilot run |
 | `results/ppo_pilot/train_log_seed0.csv` | Per-episode training log of the PPO pilot run |
+| `results/main_runs/` | Main-run training logs, evaluation episodes, per-run and summary tables, and figures |
 | `results/runtime_benchmark/runtime_benchmark.csv` | Throughput of the local machine and Google Colab (CPU and GPU) |
 
 ## Setup
@@ -85,7 +88,27 @@ Tests are grouped by project stage. Run everything with `pytest -q tests`, or on
 |---|---|
 | `test_ppo.py` | Default hyper-parameters; same-step autoreset of vectorized environments; GAE against a hand computation, bootstrapping at the rollout end and no credit across episode ends; value bootstrapping for truncated episodes; the clipped objective reproduces the worked table of CS 175 Lecture 13 with zero gradient on clipped samples; training logs, checkpoints and resume |
 
-## Results so far
+**Stage 3 — evaluation (`tests/stage_3/`, 5 tests)**
+
+| File | What it verifies |
+|---|---|
+| `test_evaluate.py` | DQN and PPO checkpoints evaluate with the expected columns; a policy that never fires ends by truncation and is never counted as a game over; evaluation is reproducible for a fixed seed; board-clear flag |
+
+## Results
+
+**Main experiment:** 3 conditions × 3 seeds × 2M agent steps (8M frames). Evaluation uses 30 unseen episodes per run (90 per condition) and the raw game score.
+
+| Condition | Evaluation raw score (std over seeds) | Final training score, last 100 episodes (std) | Episode length (steps) | Points per 1,000 steps | Training time per run |
+|---|---|---|---|---|---|
+| DQN, baseline reward | 32.2 (7.3) | 33.0 (2.1) | 954 | 32.2 | 1.4 h |
+| DQN, with penalties | **36.1** (2.5) | **38.6** (2.3) | 982 | **35.5** | 1.2 h |
+| PPO, baseline reward | 26.5 (1.9) | 25.0 (1.0) | 818 | 31.8 | **0.7 h** |
+
+- **DQN vs PPO:** at equal environment steps DQN scores higher (final training score p = 0.011; evaluation difference not significant with 3 seeds, p = 0.31) by keeping the ball in play longer; both score at the same rate per step. PPO trains in about half the time and varies least across seeds.
+- **Reward penalties (DQN):** life-loss (−1.0), game-over (−2.0) and time (−0.001 per step) penalties did not lower the raw score and tended to raise it (final training score p = 0.038; evaluation p = 0.45), with faster scoring and unchanged survival.
+
+![Training curves](results/main_runs/learning_curves.png)
+
 
 **Pilot runs** (baseline reward, seed 0, 500k agent steps each, RTX 4060):
 
@@ -104,11 +127,12 @@ DQN uses ε = 0.05-greedy actions for evaluation; PPO samples from its stochasti
 - [x] Environment audit
 - [x] Shared foundation: environment factory, reward shaping, networks, replay buffer, logging
 - [x] DQN baseline implementation and 500k-step pilot
-- [ ] DQN main runs
+- [x] DQN main runs (baseline and penalty, 3 seeds × 2M steps)
 - [x] PPO baseline implementation and 500k-step pilot
-- [ ] PPO main runs
-- [ ] Reward penalty experiments
-- [ ] Evaluation and analysis
+- [x] PPO main runs (3 seeds × 2M steps)
+- [x] Reward penalty experiments (DQN)
+- [x] Evaluation and analysis
+- [ ] Final report and presentation
 
 ## References
 
