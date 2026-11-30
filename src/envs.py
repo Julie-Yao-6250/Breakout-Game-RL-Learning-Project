@@ -43,6 +43,7 @@ def make_vec_env(
     penalty: PenaltyConfig,
     seed: int,
     num_envs: int,
+    autoreset_mode=None,
 ) -> gym.vector.SyncVectorEnv:
     """Build synchronous environments with distinct action-space seeds."""
 
@@ -50,4 +51,6 @@ def make_vec_env(
         lambda index=index: make_env(cfg, penalty, seed + index)
         for index in range(num_envs)
     ]
-    return gym.vector.SyncVectorEnv(factories)
+    if autoreset_mode is None:
+        return gym.vector.SyncVectorEnv(factories)
+    return gym.vector.SyncVectorEnv(factories, autoreset_mode=autoreset_mode)

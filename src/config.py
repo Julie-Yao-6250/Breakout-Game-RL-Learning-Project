@@ -45,3 +45,25 @@ class DQNConfig:
     double_dqn: bool = False
     max_grad_norm: float = 10.0
     checkpoint_every: int = 100_000
+
+
+@dataclass
+class PPOConfig:
+    """Hyperparameters for the Stage 2 PPO baseline."""
+
+    # CleanRL ppo_atari.py defaults; Lecture 13 slide 16.
+    total_steps: int = 2_000_000
+    num_envs: int = 8
+    num_steps: int = 128
+    lr: float = 2.5e-4
+    anneal_lr: bool = True
+    gamma: float = 0.99
+    gae_lambda: float = 0.95
+    num_minibatches: int = 4
+    update_epochs: int = 4
+    clip_coef: float = 0.1
+    ent_coef: float = 0.01
+    vf_coef: float = 0.5
+    max_grad_norm: float = 0.5
+    norm_adv: bool = True
+    checkpoint_every: int = 100_000
