@@ -222,3 +222,5 @@ __marimo__/
 # personal
 doc/*
 notebooks\CS175_Breakout_Environment_Audit.ipynb
+# training runs (checkpoints, full logs)
+runs/

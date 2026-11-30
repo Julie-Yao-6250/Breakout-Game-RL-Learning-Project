@@ -32,10 +32,13 @@ CS 175 (Reinforcement Learning), UC Irvine, Fall 2026 — Julie Yao, Nathan Lyum
 | `src/networks.py` | Nature-DQN convolutional encoder, Q-network, and actor-critic network |
 | `src/replay_buffer.py` | Memory-efficient (uint8) experience replay buffer for DQN |
 | `src/logger.py` | CSV training logs and atomic checkpoint save/load |
+| `src/dqn.py` | DQN training loop (experience replay, target network, Huber loss, ε-greedy; optional Double DQN) with checkpoint/resume |
 | `src/benchmark.py` | Environment and network throughput benchmark for comparing runtimes |
-| `tests/stage_0/` | Unit tests for the shared foundation (see [Tests](#tests)) |
+| `tests/stage_0/`, `tests/stage_1/` | Unit tests grouped by project stage (see [Tests](#tests)) |
 | `notebooks/00_Foundation_Walkthrough.ipynb` | Step-by-step verification of the shared components on real gameplay |
+| `notebooks/01_DQN_Training.ipynb` | DQN baseline: 500k-step pilot training, learning curves, ε = 0.05 evaluation |
 | `notebooks/99_Runtime_Benchmark.ipynb` | Runtime comparison (local machine vs Google Colab) and training-time estimates |
+| `results/dqn_pilot/train_log_seed0.csv` | Per-episode training log of the DQN pilot run |
 | `results/runtime_benchmark/runtime_benchmark.csv` | Throughput of the local machine and Google Colab (CPU and GPU) |
 
 ## Setup
@@ -67,11 +70,27 @@ Tests are grouped by project stage. Run everything with `pytest -q tests`, or on
 | `test_replay_buffer.py` | uint8 storage, FIFO overwrite, aligned minibatch sampling, CSV logging, checkpoint save/load |
 | `test_benchmark.py` | Throughput benchmark output and the DQN training-time estimate formula |
 
+**Stage 1 — DQN baseline (`tests/stage_1/`, 10 tests)**
+
+| File | What it verifies |
+|---|---|
+| `test_dqn.py` | TD targets reproduce the worked examples of CS 175 Lecture 10 (DQN 4.465, Double DQN 2.98); no bootstrapping from terminal states; linear ε schedule; default hyper-parameters; training writes logs and checkpoints, reports truncated episodes separately, and resumes without restarting the step count |
+
+## Results so far
+
+**DQN pilot** (baseline reward, seed 0, 500k agent steps, 20 min on an RTX 4060):
+
+| | Random play (first 80k steps) | Last 100 training episodes | Evaluation, ε = 0.05 (10 episodes) |
+|---|---|---|---|
+| Mean raw score | 1.3 | 15.6 | 16.5 ± 7.6 |
+| Mean episode length (agent steps) | 188 | 627 | 607 |
+
 ## Project status
 
 - [x] Environment audit
 - [x] Shared foundation: environment factory, reward shaping, networks, replay buffer, logging
-- [ ] DQN baseline
+- [x] DQN baseline implementation and 500k-step pilot
+- [ ] DQN main runs
 - [ ] PPO baseline
 - [ ] Reward penalty experiments
 - [ ] Evaluation and analysis
