@@ -224,3 +224,7 @@ doc/*
 notebooks\CS175_Breakout_Environment_Audit.ipynb
 # training runs (checkpoints, full logs)
 runs/
+
+# generated Canvas submission bundle (python tools/make_submission.py)
+project/
+project.zip

@@ -36,7 +36,8 @@ CS 175 (Reinforcement Learning), UC Irvine, Fall 2026 — Julie Yao, Nathan Lyum
 | `src/ppo.py` | PPO-Clip training loop with GAE, 8 parallel environments, truncation bootstrapping and checkpoint/resume |
 | `src/evaluate.py` | Shared evaluation of DQN and PPO checkpoints on unseen episodes with the raw game score |
 | `src/benchmark.py` | Environment and network throughput benchmark for comparing runtimes |
-| `tests/stage_0/` – `tests/stage_3/` | Unit tests grouped by project stage (see [Tests](#tests)) |
+| `tools/make_submission.py` | Builds the Canvas submission bundle `project/` and `project.zip` from the trained runs |
+| `tests/stage_0/` – `tests/stage_4/` | Unit tests grouped by project stage (see [Tests](#tests)) |
 | `notebooks/00_Foundation_Walkthrough.ipynb` | Step-by-step verification of the shared components on real gameplay |
 | `notebooks/01_DQN_Training.ipynb` | DQN baseline: 500k-step pilot training, learning curves, ε = 0.05 evaluation |
 | `notebooks/02_PPO_Training.ipynb` | PPO baseline: 500k-step pilot, PPO diagnostics, evaluation, comparison with the DQN pilot |
@@ -94,18 +95,27 @@ Tests are grouped by project stage. Run everything with `pytest -q tests`, or on
 |---|---|
 | `test_evaluate.py` | DQN and PPO checkpoints evaluate with the expected columns; a policy that never fires ends by truncation and is never counted as a game over; evaluation is reproducible for a fixed seed; board-clear flag |
 
+**Stage 4 — submission bundle (`tests/stage_4/`, 3 tests)**
+
+| File | What it verifies |
+|---|---|
+| `test_submission.py` | Half-precision model export reproduces the network outputs, keeps only the weights, and the bundle size check |
+
 ## Results
 
-**Main experiment:** 3 conditions × 3 seeds × 2M agent steps (8M frames). Evaluation uses 30 unseen episodes per run (90 per condition) and the raw game score.
+**Main experiment:** every run trains for 2M agent steps (8M frames). Evaluation uses 30 unseen episodes per trained run and the raw game score (DQN ε = 0.05; PPO samples its policy). Penalty strength ×1 = life loss −1.0, game over −2.0, time −0.001 per step.
 
-| Condition | Evaluation raw score (std over seeds) | Final training score, last 100 episodes (std) | Episode length (steps) | Points per 1,000 steps | Training time per run |
-|---|---|---|---|---|---|
-| DQN, baseline reward | 32.2 (7.3) | 33.0 (2.1) | 954 | 32.2 | 1.4 h |
-| DQN, with penalties | **36.1** (2.5) | **38.6** (2.3) | 982 | **35.5** | 1.2 h |
-| PPO, baseline reward | 26.5 (1.9) | 25.0 (1.0) | 818 | 31.8 | **0.7 h** |
+| Condition | Seeds | Final training score, last 100 episodes (std) | Evaluation raw score (std over seeds) | Evaluation, DQN ε = 0.01 | Episode length (steps) | Training time per run |
+|---|---|---|---|---|---|---|
+| DQN, baseline reward | 5 | 32.5 (2.1) | 30.6 (5.7) | 34.9 | 920 | 1.4 h |
+| DQN, penalties ×0.5 | 3 | 34.3 (4.4) | 29.8 (6.7) | 33.8 | 884 | 1.3 h |
+| DQN, penalties ×1 | 5 | 37.6 (2.9) | 31.7 (6.7) | 36.4 | 910 | 1.2 h |
+| DQN, penalties ×2 | 3 | **38.0** (1.2) | 30.1 (1.6) | **42.6** | 910 | 1.3 h |
+| PPO, baseline reward | 3 | 25.0 (1.0) | 26.5 (1.9) | – | 818 | **0.7 h** |
 
-- **DQN vs PPO:** at equal environment steps DQN scores higher (final training score p = 0.011; evaluation difference not significant with 3 seeds, p = 0.31) by keeping the ball in play longer; both score at the same rate per step. PPO trains in about half the time and varies least across seeds.
-- **Reward penalties (DQN):** life-loss (−1.0), game-over (−2.0) and time (−0.001 per step) penalties did not lower the raw score and tended to raise it (final training score p = 0.038; evaluation p = 0.45), with faster scoring and unchanged survival.
+- **DQN vs PPO:** at equal environment steps DQN scores higher (final training score p = 0.001; evaluation p = 0.19) by keeping the ball in play longer; both score at the same rate per step. PPO trains in about half the time and varies least across seeds.
+- **Reward penalties (DQN):** the penalties raise the training score (×1 vs baseline p = 0.013; strength trend ANOVA p = 0.034) without lowering the raw score, but the gain does not carry over to evaluation of the final weights (×1 vs baseline p = 0.79; ×2 at ε = 0.01 p = 0.20).
+- Welch t-tests on per-seed means; no correction for multiple comparisons. Details in `notebooks/03_Main_Results.ipynb`.
 
 ![Training curves](results/main_runs/learning_curves.png)
 
@@ -127,12 +137,13 @@ DQN uses ε = 0.05-greedy actions for evaluation; PPO samples from its stochasti
 - [x] Environment audit
 - [x] Shared foundation: environment factory, reward shaping, networks, replay buffer, logging
 - [x] DQN baseline implementation and 500k-step pilot
-- [x] DQN main runs (baseline and penalty, 3 seeds × 2M steps)
+- [x] DQN main runs (baseline and penalty ×1, 5 seeds; penalty ×0.5 and ×2, 3 seeds; 2M steps each)
 - [x] PPO baseline implementation and 500k-step pilot
 - [x] PPO main runs (3 seeds × 2M steps)
 - [x] Reward penalty experiments (DQN)
 - [x] Evaluation and analysis
-- [ ] Final report and presentation
+- [x] Penalty-strength sweep and extra seeds
+- [ ] Submission bundle, final report and presentation
 
 ## References
 
