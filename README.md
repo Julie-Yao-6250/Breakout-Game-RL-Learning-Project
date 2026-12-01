@@ -36,6 +36,7 @@ CS 175 (Reinforcement Learning), UC Irvine, Fall 2026 — Julie Yao, Nathan Lyum
 | `src/ppo.py` | PPO-Clip training loop with GAE, 8 parallel environments, truncation bootstrapping and checkpoint/resume |
 | `src/evaluate.py` | Shared evaluation of DQN and PPO checkpoints on unseen episodes with the raw game score |
 | `src/benchmark.py` | Environment and network throughput benchmark for comparing runtimes |
+| `tools/record_gameplay.py` | Records a trained agent playing Breakout to an .mp4 or .gif file |
 | `tools/make_submission.py` | Builds the Canvas submission bundle `project/` and `project.zip` from the trained runs |
 | `tests/stage_0/` – `tests/stage_4/` | Unit tests grouped by project stage (see [Tests](#tests)) |
 | `notebooks/00_Foundation_Walkthrough.ipynb` | Step-by-step verification of the shared components on real gameplay |
@@ -62,6 +63,14 @@ pytest -q tests
 | Local, RTX 4060 Laptop GPU | 1,786 | 384 | 0.9 h |
 | Google Colab, T4 GPU | 994 | 210 | 1.5 h |
 | Google Colab, CPU only | 272 | 17 | 11.0 h |
+
+## Record gameplay
+
+```bash
+python tools/record_gameplay.py --checkpoint runs/dqn_baseline_2M_seed1/latest.pt --algo dqn --out videos/dqn.mp4
+```
+
+Use `--algo ppo` for PPO checkpoints and a `.gif` extension for an animated GIF. Videos play at real game speed (15 agent steps per second).
 
 ## Tests
 
@@ -95,11 +104,12 @@ Tests are grouped by project stage. Run everything with `pytest -q tests`, or on
 |---|---|
 | `test_evaluate.py` | DQN and PPO checkpoints evaluate with the expected columns; a policy that never fires ends by truncation and is never counted as a game over; evaluation is reproducible for a fixed seed; board-clear flag |
 
-**Stage 4 — submission bundle (`tests/stage_4/`, 3 tests)**
+**Stage 4 — submission bundle and recording tools (`tests/stage_4/`, 6 tests)**
 
 | File | What it verifies |
 |---|---|
 | `test_submission.py` | Half-precision model export reproduces the network outputs, keeps only the weights, and the bundle size check |
+| `test_record.py` | Gameplay recording to .gif and .mp4 for DQN and PPO agents: one video frame per agent step, native 210×160 screen, step cap |
 
 ## Results
 

@@ -228,3 +228,6 @@ runs/
 # generated Canvas submission bundle (python tools/make_submission.py)
 project/
 project.zip
+
+# recorded gameplay videos (python tools/record_gameplay.py)
+videos/
