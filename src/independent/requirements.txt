@@ -1,0 +1,7 @@
+gymnasium>=1.0
+ale-py>=0.10        # Atari emulator; ROMs are bundled
+opencv-python       # used by AtariPreprocessing
+numpy
+torch
+tensorboard         # optional: learning curves
+moviepy             # optional: only for --video
