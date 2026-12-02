@@ -122,12 +122,18 @@ Tests are grouped by project stage. Run everything with `pytest -q tests`, or on
 | DQN, penalties ×1 | 5 | 37.6 (2.9) | 31.7 (6.7) | 36.4 | 910 | 1.2 h |
 | DQN, penalties ×2 | 3 | **38.0** (1.2) | 30.1 (1.6) | **42.6** | 910 | 1.3 h |
 | PPO, baseline reward | 3 | 25.0 (1.0) | 26.5 (1.9) | – | 818 | **0.7 h** |
+| PPO, penalties ×0.5 | 3 | 31.4 (3.3) | 30.8 (1.5) | – | 923 | 0.8 h |
+| PPO, penalties ×1 | 3 | 27.3 (10.2) | 27.0 (10.9) | – | 859 | 0.7 h |
+| PPO, penalties ×2 | 3 | 28.4 (0.8) | 28.9 (2.7) | – | 969 | 0.7 h |
 
 - **DQN vs PPO:** at equal environment steps DQN scores higher (final training score p = 0.001; evaluation p = 0.19) by keeping the ball in play longer; both score at the same rate per step. PPO trains in about half the time and varies least across seeds.
 - **Reward penalties (DQN):** the penalties raise the training score (×1 vs baseline p = 0.013; strength trend ANOVA p = 0.034) without lowering the raw score, but the gain does not carry over to evaluation of the final weights (×1 vs baseline p = 0.79; ×2 at ε = 0.01 p = 0.20).
+- **Penalties on PPO:** no significant overall effect of strength (ANOVA p = 0.56 training, p = 0.79 evaluation), but every ×0.5 and ×2 seed trains above the best baseline seed and ×0.5 improves evaluation (p = 0.036, uncorrected); one ×1 seed failed to learn.
 - Welch t-tests on per-seed means; no correction for multiple comparisons. Details in `notebooks/03_Main_Results.ipynb`.
 
 ![Training curves](results/main_runs/learning_curves.png)
+
+![Penalty strength, DQN vs PPO](results/main_runs/rq4_penalty_dqn_vs_ppo.png)
 
 
 **Pilot runs** (baseline reward, seed 0, 500k agent steps each, RTX 4060):
@@ -153,6 +159,7 @@ DQN uses ε = 0.05-greedy actions for evaluation; PPO samples from its stochasti
 - [x] Reward penalty experiments (DQN)
 - [x] Evaluation and analysis
 - [x] Penalty-strength sweep and extra seeds
+- [x] Penalty-strength sweep on PPO
 - [ ] Submission bundle, final report and presentation
 
 ## References

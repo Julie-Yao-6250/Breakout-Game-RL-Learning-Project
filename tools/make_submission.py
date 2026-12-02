@@ -25,7 +25,7 @@ BUNDLE = ROOT / "project"
 RESULTS = ROOT / "results" / "main_runs"
 DATA_FILES = ["summary.csv", "eval_per_run.csv", "eval_episodes.csv", "penalty_strength.csv", "eval_epsilon_sensitivity.csv",
               "learning_curves.png", "rq1_dqn_vs_ppo.png", "rq2_penalty.png",
-              "rq3_penalty_strength.png", "rq3_strength_curves.png"]
+              "rq3_penalty_strength.png", "rq3_strength_curves.png", "rq4_penalty_dqn_vs_ppo.png", "penalty_strength_dqn_vs_ppo.csv"]
 SIZE_LIMIT_MB = 5.0
 
 
@@ -90,7 +90,7 @@ display(summary.round(2))
 """)
     md("## 2. Learning curves and comparisons")
     code(r"""
-for name in ["learning_curves.png", "rq1_dqn_vs_ppo.png", "rq2_penalty.png", "rq3_penalty_strength.png"]:
+for name in ["learning_curves.png", "rq1_dqn_vs_ppo.png", "rq4_penalty_dqn_vs_ppo.png"]:
     if Path("data", name).exists():
         display(Image(filename=str(Path("data", name)), width=850))
 """)
@@ -166,6 +166,8 @@ data/rq1_dqn_vs_ppo.png       DQN vs PPO: evaluation scores and training time
 data/rq2_penalty.png          DQN baseline vs DQN with penalties: score, episode length, scoring rate
 data/rq3_penalty_strength.png Evaluation score and scoring rate versus penalty strength
 data/rq3_strength_curves.png  DQN training curves for each penalty strength
+data/rq4_penalty_dqn_vs_ppo.png  Training and evaluation score versus penalty strength, DQN and PPO
+data/penalty_strength_dqn_vs_ppo.csv  The numbers behind rq4_penalty_dqn_vs_ppo.png
 src/config.py                 Configuration dataclasses (environment, penalties, DQN, PPO)
 src/envs.py                   Shared ALE/Breakout-v5 environment factory and preprocessing
 src/reward_wrappers.py        Reward clipping and life-loss, game-over and time penalties; raw-score logging
